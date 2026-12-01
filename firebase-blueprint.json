@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated donor profile, wallet balances, onboarding state, notification settings, and Pakistani/international admin withdrawal account details.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in donor."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Donor display name from Google Sign-In."
+        },
+        "preferredCurrencyCode": {
+          "type": "string",
+          "description": "Three-letter ISO currency code."
+        },
+        "quietAnonymousDefault": {
+          "type": "boolean",
+          "description": "Whether Quiet Anonymous mode is enabled by default."
+        },
+        "hasCompletedOnboarding": {
+          "type": "boolean",
+          "description": "Whether first-time donor onboarding has finished."
+        },
+        "monthlyGivingGoalUsd": {
+          "type": "number",
+          "description": "Monthly giving target in USD."
+        },
+        "reminderCadence": {
+          "type": "string",
+          "enum": ["DAILY", "WEEKLY", "MONTHLY"],
+          "description": "Gentle notification reminder cadence."
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Master gentle reminder toggle."
+        },
+        "recurringRemindersEnabled": {
+          "type": "boolean",
+          "description": "Recurring giving goal reminder toggle."
+        },
+        "supportedCampaignUpdatesEnabled": {
+          "type": "boolean",
+          "description": "Supported campaign field update toggle."
+        },
+        "worldReliefUpdatesEnabled": {
+          "type": "boolean",
+          "description": "World relief pool dispatch toggle."
+        },
+        "userWalletUsd": {
+          "type": "number",
+          "description": "In-app relief wallet balance in USD."
+        },
+        "adminPoolUsd": {
+          "type": "number",
+          "description": "Admin relief pool balance awaiting settlement in USD."
+        },
+        "adminWalletId": {
+          "type": "string",
+          "description": "Admin Relief Wallet destination ID."
+        },
+        "adminPayoutChannel": {
+          "type": "string",
+          "enum": [
+            "JAZZCASH",
+            "EASYPAISA",
+            "SADAPAY",
+            "NAYAPAY",
+            "MEEZAN_BANK",
+            "HBL",
+            "UBL",
+            "MCB",
+            "BANK_ALFALAH",
+            "ALLIED_BANK",
+            "FAYSAL_BANK",
+            "INTL_BANK"
+          ],
+          "description": "Selected Pakistani mobile wallet or commercial bank payout channel."
+        },
+        "adminAccountTitle": {
+          "type": "string",
+          "description": "Verified account title for admin withdrawals."
+        },
+        "adminBankName": {
+          "type": "string",
+          "description": "Selected Pakistani mobile wallet provider or bank name."
+        },
+        "adminAccountNumber": {
+          "type": "string",
+          "description": "Mobile wallet number (03XX-XXXXXXX) or IBAN."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredCurrencyCode",
+        "quietAnonymousDefault",
+        "hasCompletedOnboarding",
+        "monthlyGivingGoalUsd",
+        "reminderCadence",
+        "notificationsEnabled",
+        "recurringRemindersEnabled",
+        "supportedCampaignUpdatesEnabled",
+        "worldReliefUpdatesEnabled",
+        "userWalletUsd",
+        "adminPoolUsd",
+        "adminWalletId",
+        "adminPayoutChannel",
+        "adminAccountTitle",
+        "adminBankName",
+        "adminAccountNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Verified direct-to-admin humanitarian transfer record owned by a signed-in donor.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "campaignTitle": {
+          "type": "string"
+        },
+        "originalCurrencyCode": {
+          "type": "string"
+        },
+        "originalAmount": {
+          "type": "number"
+        },
+        "operationalTipOriginal": {
+          "type": "number"
+        },
+        "fxRateToUsd": {
+          "type": "number"
+        },
+        "settledUsd": {
+          "type": "number"
+        },
+        "unitsFunded": {
+          "type": "integer"
+        },
+        "unitLabel": {
+          "type": "string"
+        },
+        "frequencyName": {
+          "type": "string",
+          "enum": ["ONE_TIME", "MONTHLY"]
+        },
+        "paymentMethodLabel": {
+          "type": "string"
+        },
+        "maskedLastFour": {
+          "type": "string"
+        },
+        "quietAnonymous": {
+          "type": "boolean"
+        },
+        "dedicationNote": {
+          "type": "string"
+        },
+        "verificationHash": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "timestampMillis": {
+          "type": "integer"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "campaignId",
+        "campaignTitle",
+        "originalCurrencyCode",
+        "originalAmount",
+        "operationalTipOriginal",
+        "fxRateToUsd",
+        "settledUsd",
+        "unitsFunded",
+        "unitLabel",
+        "frequencyName",
+        "paymentMethodLabel",
+        "maskedLastFour",
+        "quietAnonymous",
+        "dedicationNote",
+        "verificationHash",
+        "status",
+        "timestampMillis",
+        "paused",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminPayout": {
+      "title": "AdminPayout",
+      "description": "Official real-time Pakistani mobile wallet or bank withdrawal record from Admin Relief Pool.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "amountUsd": {
+          "type": "number"
+        },
+        "displayCurrencyCode": {
+          "type": "string"
+        },
+        "amountDisplayCurrency": {
+          "type": "number"
+        },
+        "amountPkr": {
+          "type": "number"
+        },
+        "payoutChannel": {
+          "type": "string",
+          "enum": [
+            "JAZZCASH",
+            "EASYPAISA",
+            "SADAPAY",
+            "NAYAPAY",
+            "MEEZAN_BANK",
+            "HBL",
+            "UBL",
+            "MCB",
+            "BANK_ALFALAH",
+            "ALLIED_BANK",
+            "FAYSAL_BANK",
+            "INTL_BANK"
+          ]
+        },
+        "settlementRail": {
+          "type": "string"
+        },
+        "raastTraceId": {
+          "type": "string"
+        },
+        "destinationAccountTitle": {
+          "type": "string"
+        },
+        "destinationBankName": {
+          "type": "string"
+        },
+        "destinationAccountNumber": {
+          "type": "string"
+        },
+        "verificationHash": {
+          "type": "string"
+        },
+        "timestampMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "amountUsd",
+        "displayCurrencyCode",
+        "amountDisplayCurrency",
+        "amountPkr",
+        "payoutChannel",
+        "settlementRail",
+        "raastTraceId",
+        "destinationAccountTitle",
+        "destinationBankName",
+        "destinationAccountNumber",
+        "verificationHash",
+        "timestampMillis",
+        "createdAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Shared verified fundraising campaign progress synced across donors.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "partnerName": {
+          "type": "string"
+        },
+        "categoryName": {
+          "type": "string"
+        },
+        "goalUsd": {
+          "type": "number"
+        },
+        "raisedUsd": {
+          "type": "number"
+        },
+        "unitCostUsd": {
+          "type": "number"
+        },
+        "unitLabel": {
+          "type": "string"
+        },
+        "unitsDelivered": {
+          "type": "integer"
+        },
+        "totalUnitsTarget": {
+          "type": "integer"
+        },
+        "urgencyName": {
+          "type": "string",
+          "enum": ["CRITICAL", "ACTIVE", "SUSTAINED"]
+        },
+        "verifiedAuditCode": {
+          "type": "string"
+        },
+        "activeDonorsCount": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "region",
+        "country",
+        "partnerName",
+        "categoryName",
+        "goalUsd",
+        "raisedUsd",
+        "unitCostUsd",
+        "unitLabel",
+        "unitsDelivered",
+        "totalUnitsTarget",
+        "urgencyName",
+        "verifiedAuditCode",
+        "activeDonorsCount",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Singleton donor profile, onboarding state, wallets, and Pakistani payout settings."
+    },
+    "/users/{userId}/donations/{donationId}": {
+      "schema": {
+        "$ref": "#/entities/Donation"
+      },
+      "description": "User-owned direct relief donations synced with local Room cache."
+    },
+    "/users/{userId}/payouts/{payoutId}": {
+      "schema": {
+        "$ref": "#/entities/AdminPayout"
+      },
+      "description": "User-initiated official real-time Pakistani mobile wallet or bank withdrawal receipts."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": {
+        "$ref": "#/entities/Campaign"
+      },
+      "description": "Shared verified campaign progress totals updated monotonically on verified donations."
+    }
+  }
+}

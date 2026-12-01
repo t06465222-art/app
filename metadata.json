@@ -1,0 +1,6 @@
+{
+  "name": "Quiet Relief",
+  "description": "International charity fundraising with real-time impact tracking and secure multi-currency donation processing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

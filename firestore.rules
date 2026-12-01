@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPayoutChannel(channel) {
+      return channel in [
+        'JAZZCASH',
+        'EASYPAISA',
+        'SADAPAY',
+        'NAYAPAY',
+        'MEEZAN_BANK',
+        'HBL',
+        'UBL',
+        'MCB',
+        'BANK_ALFALAH',
+        'ALLIED_BANK',
+        'FAYSAL_BANK',
+        'INTL_BANK'
+      ];
+    }
+
+    function isValidCadence(cadence) {
+      return cadence in ['DAILY', 'WEEKLY', 'MONTHLY'];
+    }
+
+    function isValidFrequency(freq) {
+      return freq in ['ONE_TIME', 'MONTHLY'];
+    }
+
+    function isValidUrgency(urgency) {
+      return urgency in ['CRITICAL', 'ACTIVE', 'SUSTAINED'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasOnly([
+               'userId', 'displayName', 'preferredCurrencyCode',
+               'quietAnonymousDefault', 'hasCompletedOnboarding',
+               'monthlyGivingGoalUsd', 'reminderCadence',
+               'notificationsEnabled', 'recurringRemindersEnabled',
+               'supportedCampaignUpdatesEnabled', 'worldReliefUpdatesEnabled',
+               'userWalletUsd', 'adminPoolUsd', 'adminWalletId',
+               'adminPayoutChannel', 'adminAccountTitle',
+               'adminBankName', 'adminAccountNumber',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.preferredCurrencyCode is string && data.preferredCurrencyCode.size() == 3 &&
+             data.quietAnonymousDefault is bool &&
+             data.hasCompletedOnboarding is bool &&
+             data.monthlyGivingGoalUsd is number && data.monthlyGivingGoalUsd >= 10.0 && data.monthlyGivingGoalUsd <= 1000000.0 &&
+             isValidCadence(data.reminderCadence) &&
+             data.notificationsEnabled is bool &&
+             data.recurringRemindersEnabled is bool &&
+             data.supportedCampaignUpdatesEnabled is bool &&
+             data.worldReliefUpdatesEnabled is bool &&
+             data.userWalletUsd is number && data.userWalletUsd >= 0.0 && data.userWalletUsd <= 10000000.0 &&
+             data.adminPoolUsd is number && data.adminPoolUsd >= 0.0 && data.adminPoolUsd <= 10000000.0 &&
+             data.adminWalletId is string && data.adminWalletId.size() >= 3 && data.adminWalletId.size() <= 48 &&
+             isValidPayoutChannel(data.adminPayoutChannel) &&
+             data.adminAccountTitle is string && data.adminAccountTitle.size() >= 2 && data.adminAccountTitle.size() <= 80 &&
+             data.adminBankName is string && data.adminBankName.size() >= 2 && data.adminBankName.size() <= 80 &&
+             data.adminAccountNumber is string && data.adminAccountNumber.size() >= 6 && data.adminAccountNumber.size() <= 34 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDonation(data, userId) {
+      return data.keys().hasOnly([
+               'userId', 'campaignId', 'campaignTitle',
+               'originalCurrencyCode', 'originalAmount', 'operationalTipOriginal',
+               'fxRateToUsd', 'settledUsd', 'unitsFunded', 'unitLabel',
+               'frequencyName', 'paymentMethodLabel', 'maskedLastFour',
+               'quietAnonymous', 'dedicationNote', 'verificationHash',
+               'status', 'timestampMillis', 'paused',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId == userId &&
+             isValidId(data.campaignId) &&
+             data.campaignTitle is string && data.campaignTitle.size() >= 2 && data.campaignTitle.size() <= 120 &&
+             data.originalCurrencyCode is string && data.originalCurrencyCode.size() == 3 &&
+             data.originalAmount is number && data.originalAmount > 0.0 && data.originalAmount <= 100000000.0 &&
+             data.operationalTipOriginal is number && data.operationalTipOriginal >= 0.0 &&
+             data.fxRateToUsd is number && data.fxRateToUsd > 0.0 &&
+             data.settledUsd is number && data.settledUsd > 0.0 && data.settledUsd <= 1000000.0 &&
+             data.unitsFunded is int && data.unitsFunded >= 1 && data.unitsFunded <= 1000000 &&
+             data.unitLabel is string && data.unitLabel.size() >= 2 && data.unitLabel.size() <= 60 &&
+             isValidFrequency(data.frequencyName) &&
+             data.paymentMethodLabel is string && data.paymentMethodLabel.size() >= 2 && data.paymentMethodLabel.size() <= 60 &&
+             data.maskedLastFour is string && data.maskedLastFour.size() >= 1 && data.maskedLastFour.size() <= 8 &&
+             data.quietAnonymous is bool &&
+             data.dedicationNote is string && data.dedicationNote.size() <= 140 &&
+             data.verificationHash is string && data.verificationHash.size() >= 8 && data.verificationHash.size() <= 128 &&
+             data.status is string && data.status.size() >= 2 && data.status.size() <= 60 &&
+             data.timestampMillis is int && data.timestampMillis > 0 &&
+             data.paused is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminPayout(data, userId) {
+      return data.keys().hasOnly([
+               'userId', 'amountUsd', 'displayCurrencyCode',
+               'amountDisplayCurrency', 'amountPkr', 'payoutChannel',
+               'settlementRail', 'raastTraceId',
+               'destinationAccountTitle', 'destinationBankName',
+               'destinationAccountNumber', 'verificationHash',
+               'timestampMillis', 'createdAt'
+             ]) &&
+             data.userId == userId &&
+             data.amountUsd is number && data.amountUsd > 0.0 && data.amountUsd <= 1000000.0 &&
+             data.displayCurrencyCode is string && data.displayCurrencyCode.size() == 3 &&
+             data.amountDisplayCurrency is number && data.amountDisplayCurrency > 0.0 &&
+             data.amountPkr is number && data.amountPkr > 0.0 &&
+             isValidPayoutChannel(data.payoutChannel) &&
+             data.settlementRail is string && data.settlementRail.size() >= 2 && data.settlementRail.size() <= 60 &&
+             data.raastTraceId is string && data.raastTraceId.size() >= 4 && data.raastTraceId.size() <= 64 &&
+             data.destinationAccountTitle is string && data.destinationAccountTitle.size() >= 2 && data.destinationAccountTitle.size() <= 80 &&
+             data.destinationBankName is string && data.destinationBankName.size() >= 2 && data.destinationBankName.size() <= 80 &&
+             data.destinationAccountNumber is string && data.destinationAccountNumber.size() >= 6 && data.destinationAccountNumber.size() <= 34 &&
+             data.verificationHash is string && data.verificationHash.size() >= 8 && data.verificationHash.size() <= 128 &&
+             data.timestampMillis is int && data.timestampMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasOnly([
+               'title', 'region', 'country', 'partnerName',
+               'categoryName', 'goalUsd', 'raisedUsd', 'unitCostUsd',
+               'unitLabel', 'unitsDelivered', 'totalUnitsTarget',
+               'urgencyName', 'verifiedAuditCode', 'activeDonorsCount',
+               'updatedAt'
+             ]) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.region is string && data.region.size() >= 2 && data.region.size() <= 100 &&
+             data.country is string && data.country.size() >= 2 && data.country.size() <= 60 &&
+             data.partnerName is string && data.partnerName.size() >= 2 && data.partnerName.size() <= 100 &&
+             data.categoryName is string && data.categoryName.size() >= 2 && data.categoryName.size() <= 40 &&
+             data.goalUsd is number && data.goalUsd > 0.0 &&
+             data.raisedUsd is number && data.raisedUsd >= 0.0 &&
+             data.unitCostUsd is number && data.unitCostUsd > 0.0 &&
+             data.unitLabel is string && data.unitLabel.size() >= 2 && data.unitLabel.size() <= 60 &&
+             data.unitsDelivered is int && data.unitsDelivered >= 0 &&
+             data.totalUnitsTarget is int && data.totalUnitsTarget >= 1 &&
+             isValidUrgency(data.urgencyName) &&
+             data.verifiedAuditCode is string && data.verifiedAuditCode.size() >= 4 && data.verifiedAuditCode.size() <= 40 &&
+             data.activeDonorsCount is int && data.activeDonorsCount >= 0 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && docId == 'main';
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && docId == 'main' && isValidUserProfile(request.resource.data, userId);
+      allow update: if isOwner(userId) && docId == 'main' &&
+                       isValidUserProfile(request.resource.data, userId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    match /users/{userId}/donations/{donationId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(donationId) && isValidDonation(request.resource.data, userId);
+      allow update: if isOwner(userId) && isValidId(donationId) &&
+                       isValidDonation(request.resource.data, userId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/payouts/{payoutId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(payoutId) && isValidAdminPayout(request.resource.data, userId);
+      allow update, delete: if false;
+    }
+
+    match /campaigns/{campaignId} {
+      allow get, list: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidId(campaignId) && isValidCampaign(request.resource.data);
+      allow update: if isAuthenticated() &&
+                       isValidCampaign(request.resource.data) &&
+                       request.resource.data.title == resource.data.title &&
+                       request.resource.data.goalUsd == resource.data.goalUsd &&
+                       request.resource.data.unitCostUsd == resource.data.unitCostUsd &&
+                       request.resource.data.verifiedAuditCode == resource.data.verifiedAuditCode &&
+                       request.resource.data.raisedUsd >= resource.data.raisedUsd &&
+                       request.resource.data.unitsDelivered >= resource.data.unitsDelivered &&
+                       request.resource.data.activeDonorsCount >= resource.data.activeDonorsCount;
+      allow delete: if false;
+    }
+  }
+}
